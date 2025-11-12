@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>AGRO-TERRA — Présentation</title>
+
+<!-- Police -->
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --brun:#5C3A24;        /* Brun Terre */
+    --vert:#2F4B3A;        /* Vert Foncé */
+    --beige:#D8C3A5;       /* Beige Sable */
+    --blanc:#F5F3EF;
+    --card: rgba(255,255,255,0.04);
+    --glass: rgba(255,255,255,0.03);
+    --accent-shadow: rgba(47,75,58,0.28);
+    --ease: cubic-bezier(.2,.9,.2,1);
+  }
+
+  /* --- Reset & page --- */
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0;font-family:'Poppins',sans-serif;background:
+    linear-gradient(180deg,#071409 0%, #11261b 40%, #0e1a10 100%);color:var(--blanc);
+    -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale;
+    overflow:hidden; perspective:1200px;
+  }
+
+  /* Canvas particles layer */
+  #bg-canvas{position:fixed;inset:0;z-index:0;pointer-events:none;mix-blend-mode:screen;}
+
+  /* Main container */
+  .wrap{position:relative;z-index:2;height:100vh;display:flex;align-items:center;justify-content:center;padding:30px;}
+  .slides{position:relative;width:100%;max-width:1200px;height:calc(100vh - 60px);}
+
+  /* Slide card */
+  .slide{
+    position:absolute;inset:0;margin:auto;width:100%;height:100%;
+    display:grid;grid-template-rows:auto 1fr auto;
+    gap:18px;
+    padding:34px;border-radius:20px;
+    background: linear-gradient(120deg, rgba(47,75,58,0.88), rgba(92,58,36,0.8));
+    box-shadow: 0 30px 90px rgba(2,6,4,0.7);
+    border: 1px solid rgba(255,255,255,0.04);
+    transform-style:preserve-3d; opacity:0; pointer-events:none;
+    transform: translateZ(-60px) rotateY(12deg) scale(.98);
+    transition: transform .85s var(--ease), opacity .5s ease;
+    overflow:auto;
+  }
+
+  .slide.active{
+    opacity:1; pointer-events:auto;
+    transform: translateZ(0) rotateY(0) scale(1);
+    animation: slideEnter .9s var(--ease) both;
+  }
+
+  @keyframes slideEnter{
+    0%{opacity:0; transform: translateY(28px) rotateY(18deg) scale(.98); filter:blur(6px)}
+    100%{opacity:1; transform: none; filter:none}
+  }
+
+  /* Header */
+  .top{
+    display:flex;align-items:center;gap:18px;
+    transform: translateZ(30px);
+  }
+  .logo{
+    width:72px;height:72px;border-radius:14px;background:#fff;padding:6px;flex-shrink:0;
+    display:flex;align-items:center;justify-content:center;box-shadow:0 8px 30px rgba(0,0,0,0.4);
+  }
+  .logo img{width:100%;height:100%;object-fit:contain;border-radius:10px}
+  .title{display:flex;flex-direction:column}
+  .title h1{margin:0;font-size:28px;color:var(--beige);letter-spacing:0.6px}
+  .title p{margin:0;color:rgba(245,243,239,0.9);font-size:13px}
+
+  /* Content area */
+  .content{display:flex;gap:28px;align-items:stretch;justify-content:space-between}
+  .col-left{flex:1;min-width:240px}
+  .col-right{width:420px;min-width:220px;padding:18px;border-radius:12px;background:var(--card);box-shadow:inset 0 6px 20px rgba(0,0,0,0.35)}
+  .lead{font-size:20px;color:var(--beige);margin-bottom:12px;line-height:1.35}
+  .muted{color:rgba(230,248,230,0.9);font-size:14px}
+
+  ul.features{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+  li.feature{display:flex;align-items:center;gap:12px;padding:12px;border-radius:12px;background:rgba(255,255,255,0.03);transition:transform .35s var(--ease)}
+  li.feature:hover{transform:translateX(8px) rotateY(4deg); box-shadow:0 12px 30px rgba(0,0,0,0.36)}
+  .chip{background:var(--beige);color:var(--brun);padding:8px 10px;border-radius:10px;font-weight:700}
+
+  img.illustr{width:100%;border-radius:12px;box-shadow:0 14px 50px rgba(0,0,0,0.6);transform:translateZ(18px) rotateY(8deg);transition:transform .8s var(--ease)}
+  .slide.active img.illustr{transform:translateZ(0) rotateY(0) scale(1)}
+
+  /* Footer / small text */
+  .foot{font-size:13px;color:rgba(255,255,255,0.85);text-align:center;margin-top:6px}
+
+  /* Navigation UI */
+  .nav{
+    position:fixed;right:28px;top:50%;transform:translateY(-50%);z-index:4;display:flex;flex-direction:column;gap:10px;
+  }
+  .nav button{
+    width:52px;height:52px;border-radius:12px;border:none;background:linear-gradient(180deg,var(--beige),#cdb694);
+    box-shadow:0 8px 30px rgba(0,0,0,0.4);cursor:pointer;font-weight:700;color:var(--brun);
+    display:flex;align-items:center;justify-content:center;font-size:20px;
+  }
+  .footer-controls{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:4;display:flex;gap:10px;align-items:center}
+  .dot{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,0.18);cursor:pointer}
+  .dot.active{background:var(--beige);box-shadow:0 6px 18px var(--accent-shadow)}
+
+  /* Small helpers */
+  .kicker{font-size:12px;color:rgba(255,255,255,0.75);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px}
+
+  /* Responsive */
+  @media(max-width:980px){
+    .content{flex-direction:column-reverse}
+    .col-right{width:100%}
+    .nav{display:none}
+  }
+  @media(max-width:600px){
+    .title h1{font-size:20px}
+    .lead{font-size:18px}
+    .top{gap:12px}
+  }
+</style>
+</head>
+<body>
+
+<canvas id="bg-canvas"></canvas>
+
+<div class="wrap">
+  <div class="slides" id="slides">
+
+    <!-- Slide 1 - Intro -->
+    <section class="slide active" data-title="Introduction">
+      <div class="top">
+        <div class="logo">
+          <img src="https://i.ibb.co/1YpQhZWb/Agro-Terra.png" alt="Agro-Terra logo">
+        </div>
+        <div class="title">
+          <h1>AGRO-TERRA</h1>
+          <p>Plus vert aujourd’hui, plus prospère demain — solutions digitales pour l'agriculture africaine</p>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="col-left">
+          <div class="kicker">Ce que nous faisons</div>
+          <div class="lead">Comparateur de prix agricoles, outils d'aide à la décision, glossaire et blog — une plateforme conçue pour les réalités locales.</div>
+          <p class="muted">Application web & mobile, offline-friendly, notifications légères et conseils adaptés par culture et région.</p>
+
+          <div style="height:18px"></div>
+
+          <ul class="features">
+            <li class="feature"><div class="chip">⚙️</div><div>Comparateur de prix multi-sources</div></li>
+            <li class="feature"><div class="chip">🌦️</div><div>Alertes météo & irrigation intelligente</div></li>
+            <li class="feature"><div class="chip">📚</div><div>Glossaire agricole et guides locaux</div></li>
+          </ul>
+        </div>
+
+        <aside class="col-right">
+          <img class="illustr" src="https://i.ibb.co/r2WfycfB/Designer-hfg.jpg" alt="Irrigation intelligente">
+          <div style="height:12px"></div>
+          <div class="foot">Site : <a href="https://agro-terra.netlify.app" target="_blank" style="color:var(--beige);text-decoration:none">agro-terra.netlify.app</a></div>
+        </aside>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div style="opacity:.9">Mission • Innovation • Durabilité</div>
+        <div style="font-size:13px;color:rgba(255,255,255,0.7)">Durabilité — Accessibilité — Communauté</div>
+      </div>
+    </section>
+
+    <!-- Slide 2 - Problèmes -->
+    <section class="slide" data-title="Problème">
+      <div class="top">
+        <div class="logo"><img src="https://i.ibb.co/1YpQhZWb/Agro-Terra.png" alt=""></div>
+        <div class="title"><h1>Les enjeux</h1><p>Pourquoi AGRO-TERRA est nécessaire</p></div>
+      </div>
+
+      <div class="content">
+        <div class="col-left">
+          <div class="kicker">Problèmes observés</div>
+          <ul class="features">
+            <li class="feature"><div class="chip">💧</div><div>Perte d'eau : irrigation inefficace</div></li>
+            <li class="feature"><div class="chip">📉</div><div>Volatilité des prix & manque de transparence</div></li>
+            <li class="feature"><div class="chip">🔍</div><div>Peu d'accès à des connaissances locales fiables</div></li>
+          </ul>
+
+          <div style="height:18px"></div>
+          <p class="muted">Résultat : baisse des rendements, coûts élevés et vulnérabilité des petits exploitants.</p>
+        </div>
+
+        <aside class="col-right">
+          <img class="illustr" src="https://i.ibb.co/PZwRzRN3/Conseils-de-Plantation.jpg" alt="">
+          <div style="height:12px"></div>
+          <div class="foot">Données réelles, conseils locaux, décisions informées.</div>
+        </aside>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div style="opacity:.9">Territoires • Petits producteurs • Marchés</div>
+        <div style="font-size:13px;color:rgba(255,255,255,0.7)">Solutions adaptées par région</div>
+      </div>
+    </section>
+
+    <!-- Slide 3 - Solution -->
+    <section class="slide" data-title="Solution">
+      <div class="top">
+        <div class="logo"><img src="https://i.ibb.co/1YpQhZWb/Agro-Terra.png" alt=""></div>
+        <div class="title"><h1>Notre solution</h1><p>Outils concrets pour cultiver mieux</p></div>
+      </div>
+
+      <div class="content">
+        <div class="col-left">
+          <div class="kicker">Fonctionnalités clés</div>
+          <div class="lead">Un hub simple regroupant : comparateur de prix, guides pratiques, monitoring et recommandations personnalisées.</div>
+          <p class="muted">Pensé pour terrains à faible connectivité : cache local, sync progressif et notifications optimisées.</p>
+
+          <ul class="features" style="margin-top:12px">
+            <li class="feature"><div class="chip">🔎</div><div>Comparateur : trie, regroupe et affiche tendances</div></li>
+            <li class="feature"><div class="chip">📖</div><div>Glossaire & articles pratiques (admin via Firebase)</div></li>
+            <li class="feature"><div class="chip">📡</div><div>Monitoring : capteurs & conseils d’irrigation</div></li>
+          </ul>
+        </div>
+
+        <aside class="col-right">
+          <img class="illustr" src="https://i.ibb.co/ymjWR8hC/irrig.jpg" alt="">
+          <div style="height:12px"></div>
+          <div class="foot">Architecture : frontend léger + Firebase (auth, db), synchronisation automatique.</div>
+        </aside>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div style="opacity:.9">Tech • Data • Terrain</div>
+        <div style="font-size:13px;color:rgba(255,255,255,0.7)">Accessible • Robuste • Locale</div>
+      </div>
+    </section>
+
+    <!-- Slide 4 - Impact -->
+    <section class="slide" data-title="Impact">
+      <div class="top">
+        <div class="title"><h1>Impact & valeur</h1><p>Ce que nous apportons</p></div>
+      </div>
+
+      <div class="content">
+        <div class="col-left">
+          <div class="kicker">Résultats</div>
+          <div class="lead">Réduction de la consommation d’eau, hausse des rendements et revenus améliorés pour les petits producteurs.</div>
+          <p class="muted">Approche mesurable : indicateurs locaux et retours d’expérience intégrés dans la roadmap produit.</p>
+
+          <ul class="features" style="margin-top:12px">
+            <li class="feature"><div class="chip">📈</div><div>Amélioration mesurable des rendements</div></li>
+            <li class="feature"><div class="chip">💸</div><div>Meilleure visibilité des prix = pouvoir de négociation</div></li>
+            <li class="feature"><div class="chip">🌍</div><div>Pratiques plus durables, préservation des sols</div></li>
+          </ul>
+        </div>
+
+        <aside class="col-right">
+          <img class="illustr" src="https://i.ibb.co/Y4MvqqZq/Designer2.jpg" alt="">
+          <div style="height:12px"></div>
+          <div class="foot">Communautés autonomes et acteurs locaux renforcés.</div>
+        </aside>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div style="opacity:.9">Impact social & environnemental</div>
+        <div style="font-size:13px;color:rgba(255,255,255,0.7)">Suivi • Transparence • Partage</div>
+      </div>
+    </section>
+
+    <!-- Slide 5 - Produit & Sécurité -->
+    <section class="slide" data-title="Produit">
+      <div class="top">
+        <div class="logo"><img src="https://i.ibb.co/1YpQhZWb/Agro-Terra.png" alt=""></div>
+        <div class="title"><h1>Produit & confidentialité</h1><p>Sécurité et respect des données</p></div>
+      </div>
+
+      <div class="content">
+        <div class="col-left">
+          <div class="kicker">Sécurité</div>
+          <div class="lead">Chiffrement, collecte minimale et contrôle utilisateur sur les données.</div>
+          <p class="muted">Conforme aux bonnes pratiques : accès restreint, stockage chiffré, suppression possible à la demande.</p>
+
+          <div style="height:12px"></div>
+          <ul class="features">
+            <li class="feature"><div class="chip">🔐</div><div>Auth Firebase (email / OAuth)</div></li>
+            <li class="feature"><div class="chip">🗂️</div><div>Permissions admin pour blog & glossaire</div></li>
+            <li class="feature"><div class="chip">♻️</div><div>Data minimisation & anonymisation</div></li>
+          </ul>
+        </div>
+
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div style="opacity:.9">Confidentialité</div>
+        <div style="font-size:13px;color:rgba(255,255,255,0.7)">Transparence • Contrôle • Sécurité</div>
+      </div>
+    </section>
+
+    <!-- Slide 7 - Contact / CTA -->
+    <section class="slide" data-title="Contact">
+      <div class="top">
+        <div class="logo"><img src="https://i.ibb.co/1YpQhZWb/Agro-Terra.png" alt=""></div>
+        <div class="title"><h1>Contact & Suivi</h1><p>Travaillons ensemble</p></div>
+      </div>
+
+      <div class="content">
+        <div class="col-left">
+          <div class="kicker">Nous contacter</div>
+          <div class="lead">Retrouve-nous, discute d’un partenariat ou teste la plateforme.</div>
+          <p class="muted">Email : <strong>mohamedamineazizi2025@gmail.com</strong> • Site : <a href="https://agro-terra.netlify.app" target="_blank" style="color:var(--beige);text-decoration:none">agro-terra.netlify.app</a></p>
+
+          <div style="height:12px"></div>
+          <div class="kicker">Appel à l’action</div>
+          <p class="muted">Demande une démo, inscris-toi à la newsletter ou propose une collaboration locale.</p>
+        </div>
+
+        <aside class="col-right" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px">
+          <img class="illustr" src="https://i.ibb.co/QF9xprhJ/My-QR-Code-2-1024.png" alt="QR">
+          <div class="foot">Scanne pour visiter</div>
+        </aside>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div style="opacity:.9">Merci • Agro-Terra</div>
+        <div style="font-size:13px;color:rgba(255,255,255,0.7)">@agro-terra • Agro-Terra.netlify.app</div>
+      </div>
+    </section>
+
+  </div>
+</div>
+
+
+<div class="footer-controls" aria-hidden="true">
+  <!-- dots will be injected by JS -->
+</div>
+
+<script>
+/* ---------- Background particles (light organic) ---------- */
+(function(){
+  const c = document.getElementById('bg-canvas');
+  if(!c) return;
+  const ctx = c.getContext('2d');
+  let W = c.width = innerWidth, H = c.height = innerHeight;
+  window.addEventListener('resize', ()=>{W=c.width=innerWidth;H=c.height=innerHeight; init();});
+
+  let particles = [];
+  function init(){
+    particles = [];
+    const count = Math.max(70, Math.floor((W*H)/9000));
+    for(let i=0;i<count;i++){
+      particles.push({
+        x: Math.random()*W,
+        y: Math.random()*H,
+        r: Math.random()*1.6 + 0.6,
+        vx: (Math.random()-0.5)*0.6,
+        vy: (Math.random()-0.5)*0.6,
+        opacity: Math.random()*0.25 + 0.03,
+        phase: Math.random()*Math.PI*2
+      });
+    }
+  }
+  function frame(t){
+    ctx.clearRect(0,0,W,H);
+    for(const p of particles){
+      p.x += p.vx + Math.sin((t/1000)+p.phase)*0.12;
+      p.y += p.vy + Math.cos((t/900)+p.phase)*0.08;
+      if(p.x < -40) p.x = W + 40;
+      if(p.x > W + 40) p.x = -40;
+      if(p.y < -40) p.y = H + 40;
+      if(p.y > H + 40) p.y = -40;
+
+      const g = ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r*6);
+      g.addColorStop(0, 'rgba(216,195,165,'+ (p.opacity*1.0) +')');
+      g.addColorStop(0.6, 'rgba(216,195,165,'+ (p.opacity*0.35) +')');
+      g.addColorStop(1, 'rgba(216,195,165,0)');
+      ctx.beginPath();
+      ctx.fillStyle = g;
+      ctx.arc(p.x,p.y,p.r*6,0,Math.PI*2);
+      ctx.fill();
+    }
+    requestAnimationFrame(frame);
+  }
+  init(); requestAnimationFrame(frame);
+})();
+
+/* ---------- Slides control ---------- */
+(function(){
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  const dotsContainer = document.querySelector('.footer-controls');
+
+  let index = slides.findIndex(s => s.classList.contains('active'));
+  if(index < 0) index = 0;
+
+  function show(i){
+    if(i < 0) i = 0;
+    if(i >= slides.length) i = slides.length - 1;
+    slides.forEach((s, idx) => {
+      if(idx === i) s.classList.add('active');
+      else s.classList.remove('active');
+    });
+    index = i;
+    updateDots();
+    // update hash
+    try{ history.replaceState(null,'','#!'+(slides[i].dataset.title || ('slide'+(i+1)))); }catch(e){}
+  }
+
+  function next(){ show((index + 1) % slides.length); }
+  function prev(){ show((index - 1 + slides.length) % slides.length); }
+
+  // keyboard
+  window.addEventListener('keydown', (e)=>{
+    if(e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown'){ e.preventDefault(); next(); }
+    if(e.key === 'ArrowLeft' || e.key === 'PageUp'){ e.preventDefault(); prev(); }
+  });
+
+  // click on sides to navigate
+  slides.forEach((s, i) => {
+    s.addEventListener('click', (ev)=>{
+      const tag = ev.target.tagName.toLowerCase();
+      if(tag === 'a' || tag === 'img' || tag === 'button') return;
+      next();
+    });
+  });
+
+  // buttons
+  prevBtn.addEventListener('click', prev);
+  nextBtn.addEventListener('click', next);
+
+  // dots UI
+  function updateDots(){
+    if(!dotsContainer) return;
+    dotsContainer.innerHTML = '';
+    slides.forEach((s, idx) => {
+      const d = document.createElement('div');
+      d.className = 'dot' + (idx === index ? ' active' : '');
+      d.title = s.dataset.title || ('Slide '+(idx+1));
+      d.addEventListener('click', ()=> show(idx));
+      dotsContainer.appendChild(d);
+    });
+  }
+  updateDots();
+
+  // initial show
+  show(index);
+
+  // optional autoplay (off by default)
+  const autoplay = false;
+  let timer = null;
+  if(autoplay){
+    timer = setInterval(next, 6000);
+    slides.forEach(s=>{
+      s.addEventListener('mouseenter', ()=> clearInterval(timer));
+      s.addEventListener('mouseleave', ()=> timer = setInterval(next, 6000));
+    });
+  }
+})();
+
+</script>
+</body>
+</html>
